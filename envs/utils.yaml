@@ -1,0 +1,9 @@
+name: utils
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.9
+  - pysam>=0.22
+  - pigz
+  - samtools

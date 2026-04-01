@@ -1,0 +1,70 @@
+# Cross-species read disambiguation pipeline
+# "Evidence for intercellular mRNA transfer in human-to-mouse xenograft models"
+# Shubin A., Liu S., Church G., Hunter C.
+
+# ── Input references ──
+# Download from Ensembl release 110 or provide local paths
+human_fasta: ref/human/Homo_sapiens.GRCh38.dna.primary_assembly.fa
+mouse_fasta: ref/mouse/Mus_musculus.GRCm39.dna.primary_assembly.fa
+mouse_fasta_source: ref/mouse/Mus_musculus.GRCm39.dna.primary_assembly.fa
+human_gtf: ref/human/Homo_sapiens.GRCh38.110.gtf
+mouse_gtf: ref/mouse/Mus_musculus.GRCm39.110.gtf
+mouse_mask_pseudogenes: false
+
+# Remote sources (used if local files do not exist)
+human_fasta_url: https://ftp.ensembl.org/pub/release-110/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
+mouse_fasta_url: https://ftp.ensembl.org/pub/release-110/fasta/mus_musculus/dna/Mus_musculus.GRCm39.dna.primary_assembly.fa.gz
+human_gtf_url: https://ftp.ensembl.org/pub/release-110/gtf/homo_sapiens/Homo_sapiens.GRCh38.110.gtf.gz
+mouse_gtf_url: https://ftp.ensembl.org/pub/release-110/gtf/mus_musculus/Mus_musculus.GRCm39.110.gtf.gz
+decompress_downloads: true
+
+# ── Output directory ──
+outdir: results
+
+# ── Thread defaults ──
+threads:
+  entropy: 4
+  star_align: 8       # used for bowtie alignment threads
+  samtools: 4
+  htseq: 2
+
+# ── Entropy filter (pre-alignment QC) ──
+entropy:
+  H_min: 1.6           # Shannon entropy threshold (bits)
+  max_N_fraction: 0.2   # maximum fraction of ambiguous bases
+  keep_orphan: false
+
+# ── HTSeq counting parameters ──
+htseq:
+  stranded: "no"
+  mode: union
+  type: exon
+  idattr: gene_id
+
+# ── BLAST validation ──
+blast:
+  mouse_cdna_url: https://ftp.ensembl.org/pub/release-110/fasta/mus_musculus/cdna/Mus_musculus.GRCm39.cdna.all.fa.gz
+  human_cdna_url: https://ftp.ensembl.org/pub/release-110/fasta/homo_sapiens/cdna/Homo_sapiens.GRCh38.cdna.all.fa.gz
+  mouse_lncrna_url: https://ftp.ensembl.org/pub/release-110/fasta/mus_musculus/ncrna/Mus_musculus.GRCm39.ncrna.fa.gz
+  human_lncrna_url: https://ftp.ensembl.org/pub/release-110/fasta/homo_sapiens/ncrna/Homo_sapiens.GRCh38.ncrna.fa.gz
+  min_bitscore: 50       # minimum BLAST bitscore to consider a hit
+  delta_bitscore: 20     # mouse read accepted if bitscore_mouse - bitscore_human >= delta
+  threads: 4
+
+# ── Bowtie alignment settings ──
+bowtie_exact:
+  enable: true
+  outdir: results_bowtie
+  human_mismatch_max: 0   # -v 0: zero mismatches to human genome
+  mouse_mismatch_max: 0   # -v 0: zero mismatches to mouse genome
+
+# ── IGV output ──
+igv:
+  make_bams: true
+  chrom_style: ucsc      # ucsc -> chr1..chrM; ensembl -> 1..MT
+
+# ── CDS coverage analysis ──
+coverage:
+  mouse:
+    enable: true
+    min_frac: 0.8        # transcript considered intact if >= 80% CDS covered

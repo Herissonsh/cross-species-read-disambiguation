@@ -1,0 +1,12 @@
+channels:
+- conda-forge
+- bioconda
+dependencies:
+- star=2.7.10a
+- samtools=1.15.1
+- pigz
+- coreutils
+- bzip2
+- libdeflate
+- xz
+name: star
